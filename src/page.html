@@ -48,14 +48,13 @@ input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appear
 .move{height:45px;position:relative;font-size:.98rem;cursor:default;font-weight:600;font-variant-numeric:tabular-nums}
 .move:after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:1px;background:#eef1f7}.move:last-child:after{display:none}.move.playable{cursor:pointer}.move.playable:hover,.chosen{background:var(--tint);color:var(--blue)}.freq,.san{display:flex;align-items:center}.san{gap:4px;letter-spacing:-.3px}.san svg{width:14px;height:14px}.freq{gap:9px}.freq>b{font-size:.875rem;font-weight:520;min-width:46px;text-align:right}
 .track{display:block;flex:1;height:8px;border-radius:8px;overflow:hidden;background:var(--track)}.track i{display:block;background:#5074ed;border-radius:8px;height:100%;min-width:2px}.move>:last-child{font-size:.88rem;font-weight:450;color:var(--sub)}
-.source{display:flex;align-items:center;gap:8px;justify-content:flex-start;flex:none;width:100%;padding:0 24px;height:45px;border-top:1px solid var(--line);font-size:.83rem;color:var(--sub);font-weight:450}.source svg{width:16px;height:16px}.source:hover{color:var(--blue)}.source svg:last-child{margin-left:auto}
 .empty{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;text-align:center;font-size:.92rem;line-height:1.5;color:var(--sub);padding:12px 24px;gap:12px}
 dialog{width:min(425px,92%);padding:26px;color:var(--ink);box-shadow:0 24px 60px #14234333}
 dialog::backdrop{background:#111d3b55;backdrop-filter:blur(3px)}dialog p{line-height:1.55;margin:14px 0;font-size:.95rem;color:var(--sub)}dialog b{color:var(--ink)}dialog a{color:var(--blue)}dialog .primary{width:100%;margin-top:7px}
 dialog .row .ic{margin-right:-8px}dialog input{border:1px solid var(--line);border-radius:9px;width:100%;padding:10px}dialog .promote svg{width:22%;height:auto}.promote button{width:24%;border-radius:10px}.promote button:hover{background:var(--tint)}.promote button svg{width:100%}
 #result{font-size:.82rem;margin:5px 0 0;color:var(--sub);line-height:1.5}#toast{position:fixed;bottom:24px;background:var(--ink);color:white;left:50%;transform:translateX(-50%);border-radius:12px;z-index:10;padding:12px 18px;max-width:90vw;font-size:.92rem;box-shadow:0 4px 15px #19233b20}
 [hidden]{display:none!important}
-@media(max-height:820px) and (min-width:901px){header{height:64px}main{margin-top:22px}:root{--board:clamp(460px,min(100svh - 220px,100vw - 450px),640px)}.card.setup{padding:18px 22px}.label{margin-top:14px}.move{height:41px}aside{gap:16px}.explorer .row{padding-top:12px}.explorer .meta{padding-bottom:12px}.source{height:43px}}
+@media(max-height:820px) and (min-width:901px){header{height:64px}main{margin-top:22px}:root{--board:clamp(460px,min(100svh - 220px,100vw - 450px),640px)}.card.setup{padding:18px 22px}.label{margin-top:14px}.move{height:41px}aside{gap:16px}.explorer .row{padding-top:12px}.explorer .meta{padding-bottom:12px}}
 @media(max-width:1000px) and (min-width:901px){:root{--board:calc(100vw - 425px)}.quiet{padding:0 7px}.bar{gap:3px}}
 @media(max-width:900px){:root{--board:min(94vw,620px)}header{height:64px}nav,main{width:var(--board)}main{display:flex;flex-direction:column;margin-top:18px;gap:18px}.heading{height:35px;margin-bottom:12px}h1{font-size:1.38rem}.brand{font-size:1.25rem;gap:6px}.brand svg{width:30px}.sep{margin:0 3px}.bar{margin-top:12px;gap:2px}.quiet{padding:0 9px}.bar .primary{padding:0 14px}
 aside{height:auto;gap:14px}.explorer{flex:auto;height:455px}.setup{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;padding:18px}.setup h2{grid-column:span 2}.label{margin-top:13px}.sides{gap:6px}.sides button{gap:1px}.sides svg{width:21px}.step{grid-template-columns:36px 1fr 36px}.tools:has(#connect){gap:1px}#connect{min-height:36px;padding:0 10px;font-size:.83rem}}
@@ -105,7 +104,6 @@ aside{height:auto;gap:14px}.explorer{flex:auto;height:455px}.setup{display:grid;
 <span class="meta" id="caption"></span>
 <div class="grid" id="cols"><span>Move</span><span>Frequency</span><span>Games</span></div>
 <div id="rows"></div>
-<button class="source" id="source"></button>
 </section></aside>
 </main>
 <dialog id="modal" aria-labelledby="mt"><div class="row"><h2 id="mt"></h2><button class="ic" id="close" aria-label="Close"></button></div><div id="contents"></div></dialog>

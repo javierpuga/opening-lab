@@ -27,7 +27,7 @@ function tone(capture){
 }
 function titled(id,img,title){let e=$(id);e.title=title;e.setAttribute('aria-label',title);e.innerHTML=icon(img)}
 function settings(){
- const activeSpeeds=key?liveSpeeds:defaultSpeeds
+ const activeSpeeds=key?liveSpeeds:localSpeeds
  const labels=activeSpeeds.map(s=>speedNames[s]).join(', ')
  $('speedSummary').textContent=activeSpeeds.length===6?'All time controls':labels.length>34?activeSpeeds.length+' selected':labels
  $('timeControls').title=labels
@@ -35,7 +35,6 @@ function settings(){
  $('minus').disabled=rating<=0;$('plus').disabled=rating>=4000
  $('pool').textContent=range(rating,!!key)+' pool'
  $('white').setAttribute('aria-pressed',side==='w');$('black').setAttribute('aria-pressed',side==='b')
- $('source').innerHTML=icon('db')+(key?'Lichess · Live explorer':'Lichess · Jul–Sep 2026')+icon('info')
  $('connect').innerHTML=icon(key?'check':'link')+(key?'Lichess connected':'Sign in with Lichess')
  titled('sound',sound?'sound':'mute',sound?'Mute sound':'Enable sound')
  titled('eye',hidden?'hide':'eye',hidden?'Show frequencies':'Hide frequencies')

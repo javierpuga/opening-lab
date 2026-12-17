@@ -37,7 +37,8 @@ function parseLive(g,data){
 const speedNames={
  ultraBullet:'UltraBullet',bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',classical:'Classical',correspondence:'Correspondence'
 }
-const defaultSpeeds=['blitz','rapid','classical']
+const localSpeeds=['blitz','rapid','classical']
+const defaultSpeeds=['bullet',...localSpeeds]
 function validSpeeds(list){
  const selected=Object.keys(speedNames).filter(speed=>Array.isArray(list)&&list.includes(speed))
  return selected.length?selected:defaultSpeeds.slice()
