@@ -6,10 +6,12 @@ function modal(title,html){
 $('close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>paint()
 
-$('help').onclick=()=>{
- modal('How to practice','<p>Set your Lichess rating and pick a side. Click or drag a piece to move. As Black, wait for White to open.</p><p><b>Each reply is a fresh draw.</b> If a move accounts for 30% of the games in the list, it has a 30% chance of being played. Wins, draws and losses all count equally.</p><p>Use <b>Reroll</b> to draw again, or <b>Undo</b> to change your move. Use Left and Right to step through the line. Up shows the starting position and Down returns to the latest position. Playing a new move from an earlier position replaces the rest of the line. Changing your rating pool resamples the last reply.</p><p>The eye hides the move list. In live mode, game results for the selected reply appear below the moves. To draw an arrow, right-click and drag on the board.</p><button class="meta" id="credits">Source and licenses</button>')
+function about(){
+ modal('Lichess database','<p><b>Live explorer</b> uses the Lichess database from the <a href="https://lichess.org/analysis#explorer" target="_blank" rel="noopener">Analysis board</a>. It requests all available moves from rated games that match your rating group and selected time controls.</p><p><b>Local book</b> uses a <a target="_blank" rel="noopener" href="https://github.com/Freddiekinns/chess-opening-explorer/tree/main/api/data/position-stats">July–September 2026 snapshot</a> combining rated Blitz, Rapid and Classical games with up to 12 replies per position. First moves come from the counts after each of the 20 legal moves.</p><p>Both use average game ratings. The local groups are under 1400, 1400–1799, 1800–2199 and 2200+. Live groups are narrower. Percentages use the sum of the listed counts.</p><p class="meta">Names from Lichess chess-openings. Board by Lichess Chessground. Rules by chess.js. <button id="credits">Source and licenses</button></p><button id="mode" class="btn primary">'+(key?'Manage connection':'Sign in with Lichess')+'</button>')
+ $('mode').onclick=connection
  $('credits').onclick=credits
 }
+$('source').onclick=about
 function chooseSpeeds(){
  const choices=Object.entries(speedNames).map(([speed,label])=>
    '<label>'+label+'<input type="checkbox" id="speed-'+speed+'" value="'+speed+'"></label>'

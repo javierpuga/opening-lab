@@ -7,7 +7,7 @@ let trail=[],game=new Chess(),side='w',bottom='w',picked=null,drag=null,round=0,
 let fmt=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1})
 let files='abcdefgh',types={p:'pawn',n:'knight',r:'rook',q:'queen',k:'king',b:'bishop'}
 let board=$('board')
-for(let id of ['sound','help','undo','roll','flip','reset','config','minus','plus','freqTitle','eye','close'])$(id).insertAdjacentHTML('afterbegin',icon(id))
+for(let id of ['sound','undo','roll','flip','reset','config','minus','plus','freqTitle','eye','close'])$(id).insertAdjacentHTML('afterbegin',icon(id))
 $('white').insertAdjacentHTML('afterbegin',piece({color:'w',type:'k'}))
 $('black').insertAdjacentHTML('afterbegin',piece({color:'b',type:'k'}))
 function notify(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3600)}
@@ -35,6 +35,7 @@ function settings(){
  $('minus').disabled=rating<=0;$('plus').disabled=rating>=4000
  $('pool').textContent=range(rating,!!key)+' pool'
  $('white').setAttribute('aria-pressed',side==='w');$('black').setAttribute('aria-pressed',side==='b')
+ $('source').innerHTML=icon('db')+(key?'Lichess · Live explorer':'Lichess · Jul–Sep 2026')+icon('info')
  $('connect').innerHTML=icon(key?'check':'link')+(key?'Lichess connected':'Sign in with Lichess')
  titled('sound',sound?'sound':'mute',sound?'Mute sound':'Enable sound')
  titled('eye',hidden?'hide':'eye',hidden?'Show frequencies':'Hide frequencies')
