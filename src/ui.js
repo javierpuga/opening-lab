@@ -64,6 +64,43 @@ function titleText(){
  for(let m of game.history()){copy.move(m);let n=names[positionKey(copy)];if(n)last=n[1]}
  return last||'Open practice'
 }
+let renderedLine
+function notationRows(line){
+ let rows=''
+ function cell(i){
+   if(i>=line.length)return '<td></td>'
+   const label=Math.floor(i/2)+1+(i%2?'... ':'. ')+line[i]
+   return '<td><button data-ply="'+(i+1)+'" title="Go to '+label+'" aria-label="'+label+'">'+line[i]+'</button></td>'
+ }
+ for(let i=0;i<line.length;i+=2){
+   rows+='<tr><th scope="row">'+(i/2+1)+'.</th>'+cell(i)+cell(i+1)+'</tr>'
+ }
+ return rows
+}
+function renderHistory(at){
+ const rows=$('scoreRows'),scroll=$('scoreScroll')
+ const line=trail.join(' ')
+ // Keep the buttons in place during review so keyboard focus stays on the list.
+ if(line!==renderedLine){
+   rows.innerHTML=notationRows(trail)
+   renderedLine=line
+ }
+ $('history').dataset.empty=String(!trail.length)
+ $('scoreEmpty').hidden=!!trail.length
+ $('firstPly').disabled=$('prevPly').disabled=at===0
+ $('nextPly').disabled=$('lastPly').disabled=at===trail.length
+ const previous=rows.querySelector('[aria-current="true"]')
+ if(previous)previous.setAttribute('aria-current','false')
+ if(!at){scroll.scrollTop=0;return}
+ const active=rows.querySelector('[data-ply="'+at+'"]')
+ if(!active)return
+ active.setAttribute('aria-current','true')
+ // Scroll just the notation table, keeping the board in view.
+ const rect=active.getBoundingClientRect(),view=scroll.getBoundingClientRect()
+ const top=view.top+$('scoreHead').offsetHeight
+ if(rect.top<top)scroll.scrollTop-=top-rect.top+3
+ else if(rect.bottom>view.bottom)scroll.scrollTop+=rect.bottom-view.bottom+3
+}
 function refresh(animate=false){
  settings()
  const hist=game.history({verbose:true})
@@ -76,9 +113,7 @@ function refresh(animate=false){
  $('status').classList.toggle('busy',reviewing||thinking||game.turn()!==side||game.game_over())
  $('undo').disabled=!hist.some(m=>m.color===side)
  $('roll').disabled=thinking||!latest||latest.color===side
- $('history').innerHTML=trail.length?'<button data-ply="0" aria-current="'+(!hist.length)+'" title="Starting position (Up)">Start</button>'+trail.map((san,i)=>(i%2?'':'<span>'+(1+i/2)+'.</span>')+'<button data-ply="'+(i+1)+'" aria-current="'+(i+1===hist.length)+'" title="Go to this move">'+san+'</button>').join(''):''
- const active=$('history').querySelector('[aria-current=true]')
- if(active)$('history').scrollLeft=Math.max(0,active.offsetLeft-($('history').clientWidth-active.offsetWidth)/2)
+ renderHistory(hist.length)
  table()
 }
 function table(){
@@ -211,7 +246,11 @@ function inspectPly(ply,reload=false){
    table()
  })
 }
-$('history').onclick=e=>{
+$('firstPly').onclick=()=>inspectPly(0)
+$('prevPly').onclick=()=>inspectPly(game.history().length-1)
+$('nextPly').onclick=()=>inspectPly(game.history().length+1)
+$('lastPly').onclick=()=>inspectPly(trail.length)
+$('scoreRows').onclick=e=>{
  const n=e.target.dataset.ply
  if(n!==undefined)inspectPly(Number(n))
 }

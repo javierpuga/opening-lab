@@ -11,18 +11,28 @@ class Element{
  insertBefore(e,b){this.children.unshift(e);e.parentNode=this}
  get firstChild(){return this.children[0]}
  get nextSibling(){return this.parentNode.children[this.parentNode.children.indexOf(this)+1]}
- set innerHTML(v){this.html=v;this.children.length=0}
+ set innerHTML(v){
+   this.html=v;this.children.length=0
+   if(this.id==='scoreRows')for(const [,ply,san] of v.matchAll(/<button data-ply="(\d+)"[^>]*>([^<]+)<\/button>/g)){
+     const button=this.appendChild(new Element('button'))
+     button.dataset.ply=ply;button.textContent=san
+   }
+ }
  get innerHTML(){return this.html||''}
  get lastChild(){return this.children.at(-1)}
  get firstElementChild(){return this.firstChild}
  getAttribute(k){return this.attributes[k]}
  setAttribute(k,v){this.attributes[k]=v}
  addEventListener(){} removeEventListener(){}insertAdjacentHTML(){}contains(){return false}
- querySelector(s){return s==='.chosen'?null:new Element('span')}
+ querySelector(s){
+   if(this.id==='scoreRows')return this.children.find(b=>s==='[aria-current="true"]'?
+     b.getAttribute('aria-current')==='true':s==='[data-ply="'+b.dataset.ply+'"]')||null
+   return s==='.chosen'?null:new Element('span')
+ }
  querySelectorAll(s){return []}
 }
 let els={}
-global.document=Object.assign(new Element('document'),{getElementById:id=>els[id]??=new Element('div'),createElement:k=>new Element(k),createElementNS:(ns,k)=>new Element(k),body:new Element('body'),documentElement:new Element('html')})
+global.document=Object.assign(new Element('document'),{getElementById:id=>els[id]??=Object.assign(new Element('div'),{id}),createElement:k=>new Element(k),createElementNS:(ns,k)=>new Element(k),body:new Element('body'),documentElement:new Element('html')})
 global.window=global; if(process.argv[2]==='mac')global.webkit={messageHandlers:{openingLab:{}}}
 global.location={protocol:'https:',search:'',pathname:'/opening-lab/',origin:'https://example.github.io'}
 global.matchMedia=()=>({matches:true})
@@ -35,11 +45,35 @@ new Function('assert',code+'\n;return ('+run.toString()+')()')(assert).catch(e=>
 async function run(){
  const delay=ms=>new Promise(r=>setTimeout(r,ms))
  function arrow(direction,target={tagName:'DIV'}){let prevented=false;handleArrows({key:'Arrow'+direction,preventDefault(){prevented=true},target});return prevented}
+ assert.equal($('history').dataset.empty,'true')
+ assert.ok($('firstPly').disabled&&$('lastPly').disabled)
+ const rows=$('scoreRows')
+ const activePly=()=>rows.children.filter(b=>b.getAttribute('aria-current')==='true').map(b=>Number(b.dataset.ply))
+ const select=ply=>rows.onclick({target:rows.children[ply-1]})
+ assert.match(notationRows(['O-O','Qxd4+','e8=Q#']),/>O-O<.*>Qxd4\+<.*>e8=Q#<\/button><\/td><td><\/td>/)
  let line=['e4','e5','Nf3','Nc6','Bb5','a6']
  for(let m of line)game.move(m)
  recover(game.undo())
  assert.deepEqual(trail,line)
  let fen=game.fen()
+ assert.equal($('history').dataset.empty,'false')
+ assert.equal(rows.innerHTML.match(/<tr>/g).length,3)
+ assert.deepEqual(rows.children.map(b=>b.textContent),line)
+ assert.deepEqual(activePly(),[6])
+ select(3)
+ assert.deepEqual(activePly(),[3]);assert.deepEqual(game.history(),line.slice(0,3))
+ select(2)
+ assert.deepEqual(activePly(),[2]);assert.deepEqual(game.history(),line.slice(0,2))
+ assert.equal(rows.children.length,6)
+ $('prevPly').onclick();assert.deepEqual(activePly(),[1])
+ $('nextPly').onclick();assert.deepEqual(activePly(),[2])
+ $('firstPly').onclick();assert.deepEqual(activePly(),[])
+ assert.equal(game.history().length,0)
+ assert.ok($('prevPly').disabled&&!$('nextPly').disabled)
+ $('lastPly').onclick();assert.deepEqual(activePly(),[6])
+ assert.ok(!$('prevPly').disabled&&$('nextPly').disabled)
+ assert.equal(game.fen(),fen)
+ console.log('Move pairs, notation, review buttons, highlighting and click navigation passed')
  for(let n=5;n>=0;n--){assert.ok(arrow('Left'));assert.equal(game.history().length,n);assert.deepEqual(trail,line)}
  arrow('Left');assert.equal(game.history().length,0)
  for(let n=1;n<=6;n++){arrow('Right');assert.deepEqual(game.history(),line.slice(0,n))}
@@ -51,6 +85,7 @@ async function run(){
  arrow('Left');arrow('Left');play('Bc4')
  await delay(700)
  assert.equal(trail[4],'Bc4')
+ assert.equal(rows.children[4].textContent,'Bc4');assert.deepEqual(activePly(),[6])
  assert.equal(game.history().length,6)
  const fork=trail.slice()
  arrow('Up');arrow('Down')
@@ -58,10 +93,15 @@ async function run(){
  console.log("All four keys, boundaries, retained replies, rating focus and branching passed")
  reset('b');await delay(700)
  let first=trail[0]
+ assert.equal(rows.children.length,1)
+ assert.ok(rows.innerHTML.endsWith('<td></td></tr>'))
+ assert.deepEqual(activePly(),[1])
  arrow('Up');assert.equal(game.history().length,0);await delay(680)
  assert.equal(game.history().length,0);arrow('Down');assert.equal(game.history()[0],first)
  console.log('Black review passed')
  reset('w')
+ assert.equal(rows.innerHTML,'')
+ assert.equal($('history').dataset.empty,'true')
  if(nativeBridge){
  let count=0
  nativeBridge.postMessage=async body=>{

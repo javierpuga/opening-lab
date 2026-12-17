@@ -8,6 +8,7 @@ Play White or Black against moves chosen from rated Lichess games. Set your rati
 
 | Control | Action |
 | --- | --- |
+| Move list | Select a White or Black move to review the position immediately after it |
 | Left / Right | Review one move at a time |
 | Up / Down | Jump to the start or the latest position |
 | Time controls | Choose one or more game speeds for live practice |
