@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 class Element{
  constructor(name){this.tagName=name.toUpperCase();this.nodeName=this.tagName;this.style={};this.children=[];this.childNodes=this.children;this.classList={toggle(){},add(){},remove(){},contains(){return false}};this.attributes={};this.dataset={}}
+ showModal(){this.open=true}
+ close(){this.open=false;this.onclose?.()}
  getBoundingClientRect(){return {top:0,left:0,width:560,height:560}}
  appendChild(e){this.children.push(e);e.parentNode=this;return e}
  append(...list){list.forEach(e=>this.appendChild(e))}
@@ -76,7 +78,27 @@ async function run(){
  globalThis.location={protocol:'https:',origin:'https://example.github.io',pathname:'/opening-lab/',search:'',assign(link){this.sent=link}}
  globalThis.sessionStorage={data:new Map(),setItem(k,v){this.data.set(k,v)},getItem(k){return this.data.get(k)},removeItem(k){this.data.delete(k)}}
  globalThis.history={replaceState(){}}
- await connection()
+ const requests=[]
+ globalThis.localStorage={data:new Map(),setItem(k,v){this.data.set(k,v)},getItem(k){return this.data.get(k)}}
+ // The mock DOM does not parse the modal markup.
+ for(const s of Object.keys(speedNames))$('speed-'+s).value=s
+ function choose(list){
+   $('timeControls').onclick()
+   for(const s of Object.keys(speedNames))$('speed-'+s).checked=list.includes(s)
+   $('speed-blitz').onchange()
+ }
+ assert.equal($('speedSummary').textContent,'Blitz, Rapid, Classical')
+ choose([])
+ assert.ok($('applySpeeds').disabled)
+ $('allSpeeds').onclick()
+ assert.ok($('speed-ultraBullet').checked&&$('speed-correspondence').checked)
+ $('resetSpeeds').onclick()
+ assert.ok($('speed-blitz').checked&&!$('speed-bullet').checked)
+ choose(['bullet'])
+ await $('applySpeeds').onclick()
+ assert.deepEqual(read('speeds',[]),['bullet'])
+ assert.equal($('speedSummary').textContent,'Blitz, Rapid, Classical')
+ liveSpeeds=defaultSpeeds.slice()
  const target=new URL(location.sent)
  assert.equal(target.origin,'https://lichess.org')
  let state=target.searchParams.get('state')
@@ -88,9 +110,40 @@ async function run(){
  assert.equal(target.searchParams.get('code_challenge'),challenge)
  return {ok:true,json:async()=>({access_token:'mock'})}
  }
- return {ok:true,status:200,json:async()=>({moves:[]})}
+ const paramsIn=new URL(url).searchParams
+ const speeds=paramsIn.get('speeds')
+ requests.push(speeds)
+ const black=paramsIn.get('fen').split(' ')[1]==='b'
+ const san=black?(speeds==='bullet'?'e5':'c5'):'e4'
+ return {ok:true,status:200,json:async()=>({moves:[{san,white:8,draws:1,black:7}]})}
  }
  await start();assert.equal(key,'mock')
+ await delay(10)
+ assert.deepEqual(requests,['bullet'])
+ assert.equal($('speedSummary').textContent,'Bullet')
  console.log('Hosted PKCE round trip passed with mock exchange')
+ play('e4');await delay(700)
+ assert.deepEqual(trail,['e4','e5'])
+ choose(['rapid','blitz'])
+ await $('applySpeeds').onclick()
+ assert.deepEqual(trail,['e4','c5'])
+ assert.equal(requests.at(-1),'blitz,rapid')
+ arrow('Left')
+ choose(['correspondence','ultraBullet'])
+ await $('applySpeeds').onclick();await delay(10)
+ assert.equal(requests.at(-1),'ultraBullet,correspondence')
+ assert.deepEqual(game.history(),['e4'])
+ assert.deepEqual(trail,['e4','c5'])
+ arrow('Down');await delay(10)
+ assert.equal(chosen,'c5')
+ const previous=requests.length
+ choose(['bullet']);await $('applySpeeds').onclick()
+ assert.equal(requests.length,previous)
+ assert.deepEqual(trail,['e4','e5'])
+ await connection();await $('off').onclick()
+ assert.equal(key,'')
+ assert.equal($('speedSummary').textContent,'Blitz, Rapid, Classical')
+ assert.deepEqual(read('speeds',[]),['bullet'])
+ console.log('Time controls, filtered cache, review and offline fallback passed')
  }
 }

@@ -34,8 +34,16 @@ function parseLive(g,data){
  }
  return out.sort((a,b)=>b.count-a.count)
 }
-function query(g,r){
- return 'https://explorer.lichess.org/lichess?'+new URLSearchParams({variant:'standard',speeds:'blitz,rapid,classical',ratings:liveBands[band(r,true)],fen:g.fen(),moves:255,topGames:0,recentGames:0})
+const speedNames={
+ ultraBullet:'UltraBullet',bullet:'Bullet',blitz:'Blitz',rapid:'Rapid',classical:'Classical',correspondence:'Correspondence'
+}
+const defaultSpeeds=['blitz','rapid','classical']
+function validSpeeds(list){
+ const selected=Object.keys(speedNames).filter(speed=>Array.isArray(list)&&list.includes(speed))
+ return selected.length?selected:defaultSpeeds.slice()
+}
+function query(g,r,speeds=defaultSpeeds){
+ return 'https://explorer.lichess.org/lichess?'+new URLSearchParams({variant:'standard',speeds:validSpeeds(speeds).join(','),ratings:liveBands[band(r,true)],fen:g.fen(),moves:255,topGames:0,recentGames:0})
 }
 const nativeBridge=window.webkit?.messageHandlers?.openingLab
 async function requestMoves(url,key){
@@ -45,8 +53,8 @@ async function requestMoves(url,key){
 }
 let queue=Promise.resolve(),blockedUntil=0
 const cache=new Map()
-function explorer(g,r,key,valid){
- let url=query(g,r)
+function explorer(g,r,key,valid,speeds){
+ let url=query(g,r,speeds)
  let job=queue.then(async()=>{
    if(!valid())return []
    if(cache.has(url))return cache.get(url)

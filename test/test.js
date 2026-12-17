@@ -7,6 +7,14 @@ for(let n of [500,1500,1800,2200])assert.equal(offline(g,n).length,20)
 g.move('e4')
 console.log(names[positionKey(g)],offline(g,1500))
 assert.equal(new URL(query(g,1307)).searchParams.get("ratings"),"1200")
+const controls=['ultraBullet','bullet','blitz','rapid','classical','correspondence']
+for(let mask=1;mask<64;mask++){
+ const speeds=controls.filter((_,i)=>mask&(1<<i))
+ const params=new URL(query(g,1307,speeds)).searchParams
+ assert.equal(params.get('speeds'),speeds.join(','))
+ assert.equal(params.get('ratings'),'1200')
+}
+for(const invalid of [undefined,null,[],['bad'],'bullet'])assert.equal(new URL(query(g,1307,invalid)).searchParams.get('speeds'),'blitz,rapid,classical')
 let live=parseLive(g,{moves:[{san:'e5',white:20,draws:2,black:30},{san:'c5',white:4,draws:2,black:6},{san:'e6',white:20,draws:6,black:10},{san:'O-O',white:99,draws:3,black:100}]})
 assert.equal(total(live),100)
 let counts={}

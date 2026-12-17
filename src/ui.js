@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id)
 function read(k,fallback){try{return JSON.parse(localStorage.getItem('olab.'+k))??fallback}catch{return fallback}}
 function save(k,v){try{localStorage.setItem('olab.'+k,JSON.stringify(v))}catch{}}
+let liveSpeeds=validSpeeds(read('speeds',defaultSpeeds))
 let rating=read('rating',1500),sound=read('sound',true),hidden=read('hidden',false)
 let trail=[],game=new Chess(),side='w',bottom='w',picked=null,drag=null,round=0,thinking=false,moves=[],error='',key='',sourceGame=new Chess(),chosen='',latest=null,ctx,toastTimer
 let fmt=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1})
@@ -26,6 +27,10 @@ function tone(capture){
 }
 function titled(id,img,title){let e=$(id);e.title=title;e.setAttribute('aria-label',title);e.innerHTML=icon(img)}
 function settings(){
+ const activeSpeeds=key?liveSpeeds:defaultSpeeds
+ const labels=activeSpeeds.map(s=>speedNames[s]).join(', ')
+ $('speedSummary').textContent=activeSpeeds.length===6?'All time controls':labels.length>34?activeSpeeds.length+' selected':labels
+ $('timeControls').title=labels
  $('rating').value=rating
  $('minus').disabled=rating<=0;$('plus').disabled=rating>=4000
  $('pool').textContent=range(rating,!!key)+' pool'
@@ -121,7 +126,7 @@ async function lookup(animate=true){
  const current=sourceGame
  refresh(animate)
  try{
- let result=current.game_over()?[]:key?await explorer(current,rating,key,()=>id===round):offline(current,rating)
+ let result=current.game_over()?[]:key?await explorer(current,rating,key,()=>id===round,liveSpeeds):offline(current,rating)
  if(id!==round)return
  moves=result;loading=false
  if(!waiting||!moves.length){thinking=false;if(waiting)refresh();else table();if(waiting&&!moves.length)notify('no more moves in the database');return}
@@ -174,13 +179,13 @@ function recover(m){
  sourceGame=new Chess();stored.forEach(s=>sourceGame.move(s))
  game.move(m.san);trail=game.history();chosen=m.san;thinking=false;error='';moves=[];loading=true;refresh()
  const finish=list=>{if(id===round){moves=list;loading=false;table()}}
- if(key)explorer(sourceGame,rating,key,()=>id===round).then(finish).catch(err=>{if(id===round){loading=false;error='Unable to load earlier replies.';if(err.message.startsWith('Sign in')){clearLogin();settings();error=err.message}table()}})
+ if(key)explorer(sourceGame,rating,key,()=>id===round,liveSpeeds).then(finish).catch(err=>{if(id===round){loading=false;error='Unable to load earlier replies.';if(err.message.startsWith('Sign in')){clearLogin();settings();error=err.message}table()}})
  else finish(offline(sourceGame,rating))
 }
-function inspectPly(ply){
+function inspectPly(ply,reload=false){
  const at=game.history().length
  ply=Math.min(trail.length,Math.max(0,ply))
- if(at===ply)return
+ if(at===ply&&!reload)return
  const next=new Chess()
  for(let i=0;i<ply;i++)next.move(trail[i])
  game=next
@@ -199,7 +204,7 @@ function inspectPly(ply){
  refresh(Math.abs(at-ply)===1)
  const finish=list=>{if(id===round){moves=list;loading=false;table()}}
  if(!key)finish(offline(sourceGame,rating))
- else explorer(sourceGame,rating,key,()=>id===round).then(finish).catch(err=>{
+ else explorer(sourceGame,rating,key,()=>id===round,liveSpeeds).then(finish).catch(err=>{
    if(id!==round)return
    loading=false;error='Unable to load earlier replies.'
    if(err.message.startsWith('Sign in')){error=err.message;clearLogin();settings()}

@@ -10,6 +10,7 @@ Play White or Black against moves chosen from rated Lichess games. Set your rati
 | --- | --- |
 | Left / Right | Review one move at a time |
 | Up / Down | Jump to the start or the latest position |
+| Time controls | Choose one or more game speeds for live practice |
 | Reroll | Draw a fresh reply from the same position |
 | Undo | Take back your last turn |
 | Eye | Hide or show move frequencies |
@@ -21,7 +22,9 @@ Reviewing a line preserves its replies. Making a new move from an earlier positi
 
 The local book covers 11,270 positions, including the starting position. It uses a [July–September 2026 snapshot](https://github.com/Freddiekinns/chess-opening-explorer/tree/f3ae28245507aea2127f4a87c6bd0ca4dece898c/api/data/position-stats) of rated blitz, rapid and classical games. Four groups cover average ratings below 1400, 1400–1799, 1800–2199 and 2200+. The starting position uses all 20 first moves. Later positions include up to 12 replies.
 
-Select **Sign in with Lichess** for the [live Opening Explorer](https://lichess.org/analysis#explorer). Live mode requests all available moves in the corresponding Lichess rating group for the same three speeds. Weights are computed from wins, draws and losses added together for each legal reply. Result percentages are shown separately.
+Select **Sign in with Lichess** for the [live Opening Explorer](https://lichess.org/analysis#explorer). Under **Practice settings → Time controls**, select any combination of UltraBullet, Bullet, Blitz, Rapid, Classical and Correspondence. The default is Blitz, Rapid and Classical. The local book stores combined counts, so custom filters require live mode. Your browser remembers the live selection. Changing it at the end of a line draws a new reply to your last move. During review, changing the filter updates the frequencies and preserves the line.
+
+Live mode requests all available moves in the corresponding Lichess rating group for the selected speeds. Weights are computed from wins, draws and losses added together for each legal reply. Result percentages are shown separately.
 
 The web app uses OAuth with PKCE and requests no additional scopes. Each player signs in directly on Lichess. The browser keeps authorization for the tab session. The Mac app keeps authorization in memory. The current position and rating group go directly to Lichess. The trainer has no backend or shared account.
 
